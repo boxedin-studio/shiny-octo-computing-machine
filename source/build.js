@@ -99,9 +99,36 @@ async function ensure(rel, make) {                  // make the file if it is no
   const m = await sharp(abs).metadata();
   return { url: rel, w: m.width, h: m.height };
 }
+// Capitals must match exactly: a Mac ignores them, but GitHub does not.
+function sourceFile(p, folder, rel) {
+  let dir = path.join(SRC, folder);
+  const found = String(rel).split('/').every(part => {
+    const ok = part === '..' || (fs.existsSync(dir) && fs.readdirSync(dir).includes(part));
+    dir = path.join(dir, part); return ok;
+  });
+  if (!found) throw new Error(p.name + ': file not found: source/' + folder + '/' + rel + ' (check the spelling and the capital letters)');
+  return dir;
+}
+// Does this photo say where it was taken? Looks for a GPS latitude in the EXIF block (JPEG, HEIC, PNG, WebP, TIFF) or in XMP text.
+function hasLocation(bytes) {
+  if (bytes.includes('GPSLatitude')) return true;
+  for (const mark of ['II*\0', 'MM\0*']) {
+    for (let at = bytes.indexOf(mark); at !== -1; at = bytes.indexOf(mark, at + 1)) {
+      const t = bytes.subarray(at), le = mark[0] === 'I';
+      const u16 = o => le ? t.readUInt16LE(o) : t.readUInt16BE(o), u32 = o => le ? t.readUInt32LE(o) : t.readUInt32BE(o);
+      const find = (list, tag) => { for (let i = 0; i < u16(list); i++) if (u16(list + 2 + i * 12) === tag) return list + 2 + i * 12; return 0; };
+      try { const gps = find(u32(4), 0x8825); if (gps && find(u32(gps + 8), 2)) return true; } catch (e) { if (!(e instanceof RangeError)) throw e; }   // not a real EXIF block
+    }
+  }
+  return false;
+}
+// The originals are public too (on the site and on GitHub), so every one is checked, used or not.
+function checkLocations(dir) {
+  const bad = fs.readdirSync(dir, { recursive: true }).filter(f => /\.(jpe?g|heic|heif|png|webp|avif|tiff?)$/i.test(f) && hasLocation(fs.readFileSync(path.join(dir, f))));
+  if (bad.length) throw new Error('These photos say where they were taken, and originals are public: ' + bad.join(', ') + '. Export them again without the location (Photos on a Mac: File > Export, untick Location Information). If you already pushed them, the location is still in the GitHub history.');
+}
 async function makePhoto(p, im, shape) {
-  const file = path.join(SRC, 'photos', im.src);
-  if (!fs.existsSync(file)) { photoNotes.push(p.name + ': photo not found, left out: source/photos/' + im.src); return null; }
+  const file = sourceFile(p, 'photos', im.src);
   if (!sharp) throw new Error('The image tool (sharp) is not installed. Run: cd source && npm install');
   const bytes = fs.readFileSync(file), h8 = hashOf(bytes.length, crypto.createHash('sha1').update(bytes).digest('hex'));
   const stem = slugify(path.basename(im.src, path.extname(im.src))) || 'photo';
@@ -161,8 +188,7 @@ function mapColoursInCss(css) {
   });
 }
 function inlineDrawing(p, im, n, tidy) {
-  const file = path.join(SRC, 'drawings', im.drawing);
-  if (!fs.existsSync(file)) { photoNotes.push(p.name + ': drawing not found, left out: source/drawings/' + im.drawing); return null; }
+  const file = sourceFile(p, 'drawings', im.drawing);
   let svg = fs.readFileSync(file, 'utf8');
   const k = 'd' + (++drawingCount) + '-' + slugify(p.slug).slice(0, 12);
   svg = svg.replace(/<\?xml[\s\S]*?\?>/g, '').replace(/<!DOCTYPE[\s\S]*?>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
@@ -177,7 +203,8 @@ function inlineDrawing(p, im, n, tidy) {
     css = css.replace(/#([A-Za-z_][\w-]*)/g, (m, id) => ids.has(id) ? '#' + k + '-' + id : m);
     return a + mapColoursInCss(css) + z;
   });
-  svg = svg.replace(/\sid="([^"]*)"/g, ' id="' + k + '-$1"').replace(new RegExp('url\\(#(?!' + k + '-)([^)]+)\\)', 'g'), 'url(#' + k + '-$1)')   // (?!…) skips the ones the style block above already renamed.replace(/href="#([^"]+)"/g, 'href="#' + k + '-$1"');
+  svg = svg.replace(/\sid="([^"]*)"/g, ' id="' + k + '-$1"').replace(new RegExp('url\\(#(?!' + k + '-)([^)]+)\\)', 'g'), 'url(#' + k + '-$1)')   // (?!…) skips the ones the style block above already renamed
+    .replace(/href="#([^"]+)"/g, 'href="#' + k + '-$1"');
   // colours written directly on shapes (fill="#000" and style="...") become tones of the text and page colours
   svg = svg.replace(/<([a-zA-Z][\w:-]*)((?:\s[^<>]*?)?)(\/?)>/g, (all, tag, attrs, close) => {
     if (/^(svg|style|\/)/i.test(tag) && tag.toLowerCase() !== 'svg') return all;
@@ -187,10 +214,10 @@ function inlineDrawing(p, im, n, tidy) {
     return '<' + tag + attrs + (style ? ' style="' + style + '"' : '') + close + '>';
   });
   const root = svg.match(/<svg\b[^>]*>/i);
-  if (!root) { photoNotes.push(p.name + ': ' + im.drawing + ' is not a valid SVG, left out'); return null; }
+  if (!root) throw new Error(p.name + ': ' + im.drawing + ' is not a valid SVG');
   let tag = root[0], vb = tag.match(/viewBox="([^"]+)"/);
   if (!vb) { const w = parseFloat((tag.match(/\swidth="([\d.]+)/) || [])[1]), h = parseFloat((tag.match(/\sheight="([\d.]+)/) || [])[1]); if (w && h) vb = [null, '0 0 ' + w + ' ' + h]; }
-  if (!vb) { photoNotes.push(p.name + ': ' + im.drawing + ' has no viewBox or size, left out'); return null; }
+  if (!vb) throw new Error(p.name + ': ' + im.drawing + ' has no viewBox or size');
   const alt = im.alt || (titleCase(p.name) + ' – drawing ' + n);
   const clean = tag.replace(/\s(width|height|viewBox|preserveAspectRatio|role|aria-label|style|x|y|id|version|enable-background)="[^"]*"/g, '').replace(/\sxmlns:xlink="[^"]*"/, '');
   const newTag = clean.replace(/<svg/, '<svg role="img" aria-label="' + esc(alt) + '" viewBox="' + vb[1] + '" preserveAspectRatio="xMidYMid meet" focusable="false"');
@@ -218,6 +245,7 @@ async function bodyFor(p, base) {
   const figs = []; let ogImage = null, photoNo = 0, noAlt = 0, cell = 0;
   for (const im of items) {
     const shape = cell % 3 === 0 ? 'L' : 'S';
+    if (!im || !(im.src || im.drawing || isText(im))) throw new Error(p.name + ': entry ' + (cell + 1) + ' in images needs src, drawing, or title/text: ' + JSON.stringify(im));
     if (isText(im)) {
       const body = String(im.text || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>').join('');
       const legend = (Array.isArray(im.legend) ? im.legend : String(im.legend || '').split(/\n/)).map(t => String(t).trim()).filter(Boolean);
@@ -226,9 +254,8 @@ async function bodyFor(p, base) {
       figs.push(`      <figure class="txt"><div class="t">${im.title ? '<h2>' + esc(im.title) + '</h2>' : ''}${body}</div>${legend.length ? '<ol class="legend">' + legend.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' : ''}</figure>`);
       cell++; continue;
     }
-    if (im.drawing) { const d = inlineDrawing(p, im, cell + 1, tidy ? { wide: shape === 'L' } : null); if (d) { figs.push(d); cell++; } continue; }
+    if (im.drawing) { figs.push(inlineDrawing(p, im, cell + 1, tidy ? { wide: shape === 'L' } : null)); cell++; continue; }
     const made = await makePhoto(p, im, shape);
-    if (!made) continue;
     photoNo++; if (!im.alt) noAlt++;
     const alt = im.alt || (titleCase(p.name) + ' – photo ' + photoNo);
     const big = made.thumbs[made.thumbs.length - 1];
@@ -249,6 +276,11 @@ async function bodyFor(p, base) {
 }
 
 const main = async () => {
+  // Everything that can fail on a typo runs first, so a stopped build leaves the current pages alone.
+  checkLocations(path.join(SRC, 'photos'));
+  const base = '../../../', bodies = new Map();
+  for (const p of SITE.projects) bodies.set(p, await bodyFor(p, base));
+
   // ---- home page ---------------------------------------------------------
   // --o is the order in the narrow (stacked) layout: name, its list, next name, its list ...
   const tabs = SITE.mediums.map((m, k) => `<a href="#${esc(m.id)}" data-tab="${esc(m.id)}" style="--o:${2 * k}">${esc(m.label)}</a>`).join('');
@@ -263,8 +295,7 @@ const main = async () => {
   fs.rmSync(path.join(ROOT, 'projects'), { recursive: true, force: true });
   const projectTpl = readSrc('templates/project.html');
   for (const p of SITE.projects) {
-    const base = '../../../';
-    const body = await bodyFor(p, base);
+    const body = bodies.get(p);
     const todo = [];
     if (isPlaceholder(p)) todo.push('real description or details (hidden from search engines until then)');
     if ((p.details || []).some(kv => ['0000', 'materials', 'location', 'type', '$0'].includes(kv[1]))) todo.push('details');
@@ -316,4 +347,4 @@ const main = async () => {
 };
 // Run as "node source/build.js" it builds the site; loaded by source/build.test.js it only hands over the functions to check.
 if (require.main === module) main().catch(e => { console.error('\nBuild stopped: ' + e.message); process.exit(1); });
-else module.exports = { slugify, toneOf, trackAddress, inlineDrawing };
+else module.exports = { slugify, toneOf, trackAddress, inlineDrawing, bodyFor, checkLocations };

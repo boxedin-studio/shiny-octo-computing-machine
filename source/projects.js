@@ -32,10 +32,12 @@
          {src:"ply-table/ply-table-01.jpg", alt:"Describe the photo for screen readers and search", focus:"50% 60%"}
        focus is optional. It chooses what stays in the frame when a photo has to be cropped:
        the first number is left-to-right, the second is top-to-bottom (50% 50% is the centre, "50% 0%" the top).
-    3. Commit and push. The rebuild makes a small fast copy for the page and a large copy for when someone
+    3. Commit and push. (A misspelt file name stops the rebuild; capital letters count.) The rebuild makes a small fast copy for the page and a large copy for when someone
        clicks the photo (which shows the whole photo, uncropped).
     The layout repeats in threes: 1st cell landscape (16:9, like 1920x1080), 2nd and 3rd square. Any photo is cropped to fit its cell.
-    A photo's EXIF data (including GPS location) is not copied into the website's versions.
+    Your originals in source/photos are public too, so export photos WITHOUT their location before you add them
+    (Photos on a Mac: File > Export, untick "Location Information"). The rebuild stops if it finds a location,
+    but by then the photo is already on GitHub.
 
   DRAWINGS (SVG from Illustrator)
     1. Save the drawing as an SVG into  source/drawings/<project-folder>/  (Illustrator: File > Save As > SVG,

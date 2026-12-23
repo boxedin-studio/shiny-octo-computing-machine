@@ -296,8 +296,10 @@ html.enq-open{overflow:hidden}
     function say(t){say_.textContent=t;say_.hidden=!t}
     function fields(f){[msg,nm,tel].forEach(f)}
     function open(){
-      form.reset();form.hidden=false;done.hidden=true;say('');busy=false;btn.disabled=false;btn.textContent='Send';
-      fields(function(f){f.removeAttribute('aria-invalid')});
+      if(!busy){ // still sending: leave the form as it is
+        form.hidden=false;done.hidden=true;say('');btn.disabled=false;btn.textContent='Send';
+        fields(function(f){f.removeAttribute('aria-invalid')});
+      }
       dlg.classList.remove('out');root.classList.add('enq-open');dlg.showModal();
     }
     function close(){
@@ -327,7 +329,7 @@ html.enq-open{overflow:hidden}
     fields(function(f){f.addEventListener('input',function(){if(f.hasAttribute('aria-invalid')){f.removeAttribute('aria-invalid');say('')}})});
     function finish(sent){
       done.querySelector('p').textContent=sent?'Your message has been sent.':'Your email app should now open with your message ready. Press send there to finish.';
-      form.hidden=true;done.hidden=false;done.focus();
+      busy=false;form.reset();form.hidden=true;done.hidden=false;done.focus(); // cleared only here, so closing the pop-up never loses what was typed
     }
     form.addEventListener('submit',function(e){
       e.preventDefault();if(busy||!check())return;
