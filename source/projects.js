@@ -11,7 +11,7 @@
   RECOLOUR a project: change its  color  (keep colours fairly dark, see note below).
   REORDER projects:   move the lines up or down (they show in this order).
   REMOVE a project:   delete its lines, or put // in front of them to hide it for now.
-  ADD a project:      copy a project, give it the next id for its medium (e.g. architecture-6) and a new name.
+  ADD a project:      copy a project, give it the next id for its medium (e.g. architecture-8) and a new name.
                       The page is made for you.
   ADD a new medium:   add a line to "mediums" (e.g. {id:"furniture", label:"furniture"}),
                       then use  medium:"furniture"  and ids like furniture-1 on its projects.
@@ -32,10 +32,12 @@
          {src:"ply-table/ply-table-01.jpg", alt:"Describe the photo for screen readers and search", focus:"50% 60%"}
        focus is optional. It chooses what stays in the frame when a photo has to be cropped:
        the first number is left-to-right, the second is top-to-bottom (50% 50% is the centre, "50% 0%" the top).
-    3. Commit and push. The rebuild makes a small fast copy for the page and a large copy for when someone
+    3. Commit and push. (A misspelt file name stops the rebuild; capital letters count.) The rebuild makes a small fast copy for the page and a large copy for when someone
        clicks the photo (which shows the whole photo, uncropped).
     The layout repeats in threes: 1st cell landscape (16:9, like 1920x1080), 2nd and 3rd square. Any photo is cropped to fit its cell.
-    A photo's EXIF data (including GPS location) is not copied into the website's versions.
+    Your originals in source/photos are public too, so export photos WITHOUT their location before you add them
+    (Photos on a Mac: File > Export, untick "Location Information"). The rebuild stops if it finds a location,
+    but by then the photo is already on GitHub.
 
   DRAWINGS (SVG from Illustrator)
     1. Save the drawing as an SVG into  source/drawings/<project-folder>/  (Illustrator: File > Save As > SVG,
@@ -122,6 +124,35 @@ window.SITE = {
        {"title": "Window seat", "text": "Exploded to show each part. It faces west and catches the afternoon sun.", "legend": ["Steel roof plate", "Cedar cheeks", "Bolsters", "Loose cushion", "Ply seat, drawers", "Double glazed panel", "Cedar floor"]},
        {"drawing": "mangawhai-house/window-seat-exploded.svg", "alt": "Exploded drawing of the window seat: roof plate, cedar cheeks, glazing, cedar floor, plywood seat and cushions"}
      ]},
+    {id:"architecture-6", medium:"architecture", name:"harakore", color:"#4f4a63", layout:"tidy", place:"Wellington",
+     description:"A national archive in two parts. A solid concrete repository keeps the documents out of the light, and a curving ring of glass and concrete wraps around it for the people who use them.\n\nThe idea is honesty and deception, and it starts with the Treaty of Waitangi, which was not equally understood by both sides. Here the structure is left bare for anyone to see. The repository is held back behind it, but shows above the roof and below, so you can always tell where the documents are kept.",
+     details:[["year", "2022"], ["location", "Mulgrave and Aitken Streets, Wellington"], ["type", "National archive"], ["status", "University project, unbuilt"]],
+     images:[
+       {src:"harakore/harakore-01-street.jpg", alt:"Render from the street: a curved glass front over a dark concrete arch, with the repository rising above the roof, and people walking past", focus:"50% 50%"},
+       {title:"Two buildings", text:"The repository sits inside the ring. Lifted apart, each part shows its own structure.", legend:["Sloping roof", "Glass and concrete ring", "Concrete repository", "Rear block", "Columns and atrium"]},
+       {drawing:"harakore/exploded-axo.svg", alt:"Exploded drawing: a sloping roof above a glazed ring, a solid curved repository and a rear block, all lifted off the columns and sunken atrium"},
+       {src:"harakore/harakore-02-corner.jpg", alt:"Render of an open corner room with sunlight falling through a curved concrete screen", focus:"50% 50%"},
+       {title:"Ground", text:"The public walks in under the arch and between the columns.", legend:["Atrium", "Cafe and shop", "Meeting rooms", "Seminar room", "Security", "Staff entry", "Stairs and lifts", "Public stairs"]},
+       {drawing:"harakore/ground-plan.svg", alt:"Ground level plan: atrium and cafe inside the curved inner wall, meeting rooms and security around it, seminar room behind"},
+       {drawing:"harakore/sections.svg", alt:"Two sections showing the taller repository beside the thinner floors of the ring", label:"Sections", caption:"The repository (1) beside the ring and rear floors (2), under a roof that rises across the site."},
+       {title:"Upper level", text:"Storage sits at the centre, with reading and meeting rooms in the ring around it.", legend:["Large artworks", "Cool room", "Reading rooms", "Meeting rooms", "Image lab", "Dry lab", "Stairs and lifts"]},
+       {drawing:"harakore/upper-plan.svg", alt:"Level eight plan: the repository in the centre, with a shaded band and two openings between it and the ring of reading and meeting rooms"},
+       {src:"harakore/harakore-03-atrium.jpg", alt:"Render of the atrium: slender columns and round timber benches beneath the concrete repository, with small lights set in the floor", focus:"50% 50%"}
+     ]},
+    {id:"architecture-7", medium:"architecture", name:"princess x grey", color:"#7c3f22", layout:"tidy", place:"Palmerston North",
+     description:"A facade for an eight-storey corner building with shops at street level, then offices and apartments above. Weathering steel panels hang in front of the glass on their own light frame.\n\nWhere there is a concrete wall behind, the panels are solid. Where there are windows, they are perforated, so the building tells you what is behind it.",
+     details:[["year", "2022"], ["location", "Palmerston North"], ["type", "Facade design, mixed-use building"], ["status", "University project, unbuilt"]],
+     images:[
+       {src:"princess-x-grey/princess-01-dusk.jpg", alt:"Render from the street at dusk: a rust-coloured steel facade above a glazed ground floor, with light showing through perforated panels", focus:"40% 50%"},
+       {title:"East elevation", text:"Four 9 m bays. Panels are 890 mm wide and one storey tall.", legend:["Perforated panels", "Solid panels", "Glazed shopfront"]},
+       {drawing:"princess-x-grey/east-elevation.svg", alt:"East elevation: solid steel panels in the two middle bays, perforated panels either side, glazing at ground level"},
+       {src:"princess-x-grey/princess-02-panels.jpg", alt:"Close render looking up at the line where solid panels meet perforated ones", focus:"50% 50%"},
+       {title:"Section", text:"Steel arms reach out from each floor and carry the panels clear of the glass.", legend:["Composite floor slab", "Steel beam", "Suspended ceiling", "Curtain wall glazing", "Steel arm", "Steel panel", "Slab edge"]},
+       {drawing:"princess-x-grey/facade-section.svg", alt:"Section through one storey of the facade: floor slab, glazing, and the steel panel held out on arms"},
+       {src:"princess-x-grey/princess-03-elevation.jpg", alt:"Render facing the building straight on in daylight", focus:"50% 50%"},
+       {title:"Bracket", text:"Pulled apart to show how one panel gets back to the structure.", legend:["Panel bracket", "Aluminium stud", "C-beam", "Steel arm", "Steel column", "Floor slab"]},
+       {drawing:"princess-x-grey/bracket-exploded.svg", alt:"Exploded drawing of the bracket: panel clip, stud, C-beam and steel arm bolted to the slab edge beside a column"}
+     ]},
     // {id:"architecture-3", medium:"architecture", name:"piha bach", color:"#895528",
     //  description:"Short description of the project goes here. A sentence or two about what it is and what makes it special.",
     //  details:[["year","0000"],["location","location"],["type","type"]],
@@ -184,14 +215,6 @@ window.SITE = {
     // ---- READY TO USE (hidden for now) ----
     // To show one, delete the // at the start of each of its lines, then set its name.
     // Their pages are created by the rebuild after you commit and push.
-    // {id:"architecture-6", medium:"architecture", name:"project name", color:"#7a5c46",
-    //  description:"Short description of the project goes here. A sentence or two about what it is and what makes it special.",
-    //  details:[["year","0000"],["location","location"],["type","type"]],
-    //  images:[]},
-    // {id:"architecture-7", medium:"architecture", name:"project name", color:"#4d5f58",
-    //  description:"Short description of the project goes here. A sentence or two about what it is and what makes it special.",
-    //  details:[["year","0000"],["location","location"],["type","type"]],
-    //  images:[]},
     // {id:"architecture-8", medium:"architecture", name:"project name", color:"#7a6230",
     //  description:"Short description of the project goes here. A sentence or two about what it is and what makes it special.",
     //  details:[["year","0000"],["location","location"],["type","type"]],

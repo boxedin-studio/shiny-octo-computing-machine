@@ -69,7 +69,7 @@ The `id` (like `carpentry-1`) is only a label for you; the name people see is `n
 The photo area is a grid that repeats in threes: **1st cell wide (16:9), 2nd and 3rd small squares side by side**. Whatever you put in a cell is fitted to its shape. Squares stay side by side on phones.
 
 **Photo**
-1. Put the original (any size or shape) in `source/photos/<project-name>/`. It is never changed.
+1. Put the original (any size or shape) in `source/photos/<project-name>/`. It is never changed. **Originals are public**, so export photos without their location first (Photos on a Mac: File > Export, untick "Location Information").
 2. Add to `images`:
    ```js
    {src:"ply-table/ply-table-01.jpg", alt:"What the photo shows", focus:"50% 60%"}
