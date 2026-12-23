@@ -126,16 +126,16 @@ window.SITE = {
      description:"A national archive in two parts. A solid concrete repository keeps the documents out of the light, and a curving ring of glass and concrete wraps around it for the people who use them.\n\nThe idea is honesty and deception, and it starts with the Treaty of Waitangi, which was not equally understood by both sides. Here the structure is left bare for anyone to see. The repository is held back behind it, but shows above the roof and below, so you can always tell where the documents are kept.",
      details:[["year", "2022"], ["location", "Mulgrave and Aitken Streets, Wellington"], ["type", "National archive"], ["status", "University project, unbuilt"]],
      images:[
-       {src:"harakore/harakore-01-street.jpg", alt:"Render from the street: a curved glass front over a dark concrete arch, with the repository rising above the roof", focus:"50% 50%"},
-       {title:"Two buildings", text:"The repository sits inside the ring. Lifted apart, each part shows its own structure.", legend:["Glass and concrete ring", "Concrete repository", "Rear block", "Column layout"]},
-       {drawing:"harakore/exploded-axo.svg", alt:"Exploded drawing: an eight-storey ring lifted above a solid curved repository and a rear block, with the column layout below"},
+       {src:"harakore/harakore-01-street.jpg", alt:"Render from the street: a curved glass front over a dark concrete arch, with the repository rising above the roof, and people walking past", focus:"50% 50%"},
+       {title:"Two buildings", text:"The repository sits inside the ring. Lifted apart, each part shows its own structure.", legend:["Sloping roof", "Glass and concrete ring", "Concrete repository", "Rear block", "Columns and atrium"]},
+       {drawing:"harakore/exploded-axo.svg", alt:"Exploded drawing: a sloping roof above a glazed ring, a solid curved repository and a rear block, all lifted off the columns and sunken atrium"},
        {src:"harakore/harakore-02-corner.jpg", alt:"Render of an open corner room with sunlight falling through a curved concrete screen", focus:"50% 50%"},
        {title:"Ground", text:"The public walks in under the arch and between the columns.", legend:["Atrium", "Cafe and shop", "Meeting rooms", "Seminar room", "Security", "Staff entry", "Stairs and lifts", "Public stairs"]},
        {drawing:"harakore/ground-plan.svg", alt:"Ground level plan: atrium and cafe inside the curved inner wall, meeting rooms and security around it, seminar room behind"},
        {drawing:"harakore/sections.svg", alt:"Two sections showing the taller repository beside the thinner floors of the ring", label:"Sections", caption:"The repository (1) beside the ring and rear floors (2), under a roof that rises across the site."},
        {title:"Upper level", text:"Storage sits at the centre, with reading and meeting rooms in the ring around it.", legend:["Large artworks", "Cool room", "Reading rooms", "Meeting rooms", "Image lab", "Dry lab", "Stairs and lifts"]},
        {drawing:"harakore/upper-plan.svg", alt:"Level eight plan: the repository in the centre, with a shaded band and two openings between it and the ring of reading and meeting rooms"},
-       {src:"harakore/harakore-03-atrium.jpg", alt:"Render of the atrium: slender columns lit at their bases beneath the concrete repository", focus:"50% 50%"}
+       {src:"harakore/harakore-03-atrium.jpg", alt:"Render of the atrium: slender columns and round timber benches beneath the concrete repository, with small lights set in the floor", focus:"50% 50%"}
      ]},
     {id:"architecture-7", medium:"architecture", name:"princess x grey", color:"#7c3f22", layout:"tidy", place:"Palmerston North",
      description:"A facade for an eight-storey corner building with shops at street level, then offices and apartments above. Weathering steel panels hang in front of the glass on their own light frame.\n\nWhere there is a concrete wall behind, the panels are solid. Where there are windows, they are perforated, so the building tells you what is behind it.",
