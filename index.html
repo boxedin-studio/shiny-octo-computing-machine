@@ -142,7 +142,7 @@ html.enq-open{overflow:hidden}
   <a class="logo" href="./" aria-label="Boxed In home"></a>
   <div class="top">
     <nav class="tabs" id="tabs" aria-label="Project categories"><a href="#architecture" data-tab="architecture" style="--o:0">architecture</a><a href="#carpentry" data-tab="carpentry" style="--o:2">carpentry</a></nav>
-    <div class="projects" id="projects"><ul class="group" data-tab="architecture" style="--o:1" aria-label="architecture projects"><li class="group-title">architecture</li><li style="--i:0"><a href="projects/architecture/whananaki-residence/" data-bg="#af3348">whananaki residence</a></li><li style="--i:1"><a href="projects/architecture/mangawhai-house/" data-bg="#1f6c65">mangawhai house</a></li></ul>
+    <div class="projects" id="projects"><ul class="group" data-tab="architecture" style="--o:1" aria-label="architecture projects"><li class="group-title">architecture</li><li style="--i:0"><a href="projects/architecture/whananaki-residence/" data-bg="#af3348">whananaki residence</a></li><li style="--i:1"><a href="projects/architecture/mangawhai-house/" data-bg="#1f6c65">mangawhai house</a></li><li style="--i:2"><a href="projects/architecture/harakore/" data-bg="#4f4a63">harakore</a></li><li style="--i:3"><a href="projects/architecture/princess-x-grey/" data-bg="#7c3f22">princess x grey</a></li></ul>
     <ul class="group" data-tab="carpentry" style="--o:3" aria-label="carpentry projects"><li class="group-title">carpentry</li><li style="--i:0"><a href="projects/carpentry/ply-table/" data-bg="#206f3d">ply table</a></li><li style="--i:1"><a href="projects/carpentry/totara-desktop/" data-bg="#a0452e">totara desktop</a></li><li style="--i:2"><a href="projects/carpentry/chopping-board/" data-bg="#2e639f">chopping board</a></li><li style="--i:3"><a href="projects/carpentry/misc-carpentry/" data-bg="#706021">misc carpentry</a></li><li style="--i:4"><a href="projects/carpentry/oak-bench/" data-bg="#8c6a14">oak bench</a></li></ul></div>
   </div>
   <ul class="info">
@@ -298,8 +298,10 @@ html.enq-open{overflow:hidden}
     function say(t){say_.textContent=t;say_.hidden=!t}
     function fields(f){[msg,nm,tel].forEach(f)}
     function open(){
-      form.reset();form.hidden=false;done.hidden=true;say('');busy=false;btn.disabled=false;btn.textContent='Send';
-      fields(function(f){f.removeAttribute('aria-invalid')});
+      if(!busy){ // still sending: leave the form as it is
+        form.hidden=false;done.hidden=true;say('');btn.disabled=false;btn.textContent='Send';
+        fields(function(f){f.removeAttribute('aria-invalid')});
+      }
       dlg.classList.remove('out');root.classList.add('enq-open');dlg.showModal();
     }
     function close(){
@@ -329,7 +331,7 @@ html.enq-open{overflow:hidden}
     fields(function(f){f.addEventListener('input',function(){if(f.hasAttribute('aria-invalid')){f.removeAttribute('aria-invalid');say('')}})});
     function finish(sent){
       done.querySelector('p').textContent=sent?'Your message has been sent.':'Your email app should now open with your message ready. Press send there to finish.';
-      form.hidden=true;done.hidden=false;done.focus();
+      busy=false;form.reset();form.hidden=true;done.hidden=false;done.focus(); // cleared only here, so closing the pop-up never loses what was typed
     }
     form.addEventListener('submit',function(e){
       e.preventDefault();if(busy||!check())return;

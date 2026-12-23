@@ -57,5 +57,15 @@
   "carpentry-8": {
     "current": "walnut-side-table",
     "old": []
+  },
+  "architecture-6": {
+    "medium": "architecture",
+    "current": "harakore",
+    "old": []
+  },
+  "architecture-7": {
+    "medium": "architecture",
+    "current": "princess-x-grey",
+    "old": []
   }
 }
